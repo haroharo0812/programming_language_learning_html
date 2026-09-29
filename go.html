@@ -1,0 +1,29 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Go 学習ノート - 仕様・文法・実装</title><style>
+:root{--bg:#f7f9fc;--panel:#fff;--ink:#1f2937;--muted:#5b6472;--accent:#1b6ac9;--accent2:#0d9488;--code:#0f172a;--line:#d9e2ef}
+*{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",Meiryo,sans-serif;line-height:1.75;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#123b70,#0d9488);color:white;padding:32px 28px} header h1{margin:0;font-size:28px} header p{max-width:1100px;margin:10px 0 0;opacity:.95}
+nav{background:#fff;border-bottom:1px solid var(--line);padding:10px 24px;position:sticky;top:0;z-index:2} nav a{margin-right:14px;color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap}
+main{max-width:1180px;margin:24px auto;padding:0 18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0;box-shadow:0 4px 12px rgba(10,30,60,.04)}
+h2{border-left:6px solid var(--accent);padding-left:12px;margin-top:34px} h3{color:#123b70;margin-top:28px} h4{margin-bottom:6px;color:#0f766e}
+code{background:#edf2f7;border-radius:5px;padding:1px 5px} pre{background:var(--code);color:#e5e7eb;border-radius:12px;padding:16px;overflow:auto;line-height:1.55} pre code{background:transparent;color:inherit;padding:0}
+table{width:100%;border-collapse:collapse;margin:12px 0;background:white}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top} th{background:#eef6ff}.note{border-left:5px solid var(--accent2);background:#ecfdf5;padding:12px 14px;border-radius:8px}.warn{border-left:5px solid #f59e0b;background:#fffbeb;padding:12px;border-radius:8px}.src{font-size:13px;color:var(--muted)}
+ul.tight li{margin:3px 0}.toc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.tile{display:block;background:white;border:1px solid var(--line);padding:14px;border-radius:12px;text-decoration:none;color:var(--ink)}.tile b{color:var(--accent)}
+footer{margin:40px 0;color:var(--muted);font-size:13px}
+</style></head><body><header><h1>Go 学習ノート - 仕様・文法・実装</h1><p>アプリ開発初心者が、言語仕様・文法・実装方法を体系的に理解するための調査ベース教材。Windows / SQL Server経験者を想定し、MS以外の環境差分を厚めに補足。</p></header><nav><a href="index.html">総目次</a><a href="#overview">概要</a><a href="#syntax">文法</a><a href="#implementation">実装</a><a href="#pitfalls">注意点</a><a href="#sources">出典</a></nav><main><section id="overview" class="card"><h2>1. その言語はどういうものか</h2><p><b>Go</b> は、静的型付け・コンパイル型・シンプル構文・並行処理重視です。継承ではなくinterfaceと合成。例外ではなくerror値を返す。短い構文だが仕様は厳密。</p><p class="note"><b>Windows / SQL Server経験者向けの接続点:</b> Visual Studio文化よりCLI中心。go.mod、パッケージ、gofmt、明示的エラー処理、goroutine/channelが重要。</p><p class="src">本ページは主に The Go Programming Language Specification [turn1search13] を調査し、初心者向けに再構成したものです。</p></section>
+<section id="syntax" class="card"><h2>2. 仕様と文法を読む観点</h2><ul class="tight"><li>字句構造: コメント、空白、識別子、予約語、リテラル。</li><li>型: プリミティブ/複合型、null/optional、変換、型推論、ジェネリクス。</li><li>式と演算子: 評価順序、短絡評価、代入式、比較、関数呼び出し。</li><li>制御構造: if/switch/when、loop、例外、defer/finally、パターンマッチ。</li><li>抽象化: 関数、クロージャ、クラス/struct/record、interface/trait/protocol、module/package/namespace。</li><li>実行モデル: コンパイル/インタプリタ/JIT、メモリ管理、非同期/並行、標準ライブラリ。</li></ul><h3>最小構文の例</h3><pre><code>package main
+
+import &quot;fmt&quot;
+
+type User struct { ID int; Name string; Email *string }
+
+func ActiveNames(users []User) []string {
+    names := []string{}
+    for _, u := range users { if u.Email != nil { names = append(names, u.Name) } }
+    return names
+}
+
+func main() { email := &quot;m@example.com&quot;; fmt.Println(ActiveNames([]User{{1,&quot;Aki&quot;,nil},{2,&quot;Mina&quot;,&amp;email}})) }</code></pre></section>
+<section class="card"><h2>3. 学習順序</h2><ol><li>実行環境とパッケージ管理を構築する。</li><li>変数、型、制御構造、関数を小さい単位で確認する。</li><li>データ構造、例外/エラー、モジュール分割を理解する。</li><li>非同期、並行処理、メモリ管理、ジェネリクス等の高度機能へ進む。</li><li>標準ライブラリと代表的なフレームワークを、言語仕様と分けて把握する。</li></ol></section>
+<section id="implementation" class="card"><h2>4. 実装方法の全体像</h2><table><tr><th>観点</th><th>確認内容</th></tr><tr><td>ビルド/実行</td><td>コンパイラまたはインタプリタ、プロジェクトファイル、依存関係解決、デバッグ方法。</td></tr><tr><td>データアクセス</td><td>SQL接続、ORM、トランザクション、接続プール、マイグレーション。</td></tr><tr><td>テスト</td><td>単体テスト、モック、静的解析、フォーマッタ、CI。</td></tr><tr><td>配置</td><td>ランタイム同梱、コンテナ、OS依存、環境変数、ログ。</td></tr></table></section>
+<section id="pitfalls" class="card"><h2>5. 初学者が詰まりやすい点</h2><ul><li>「言語仕様」と「フレームワークの慣習」を混同しない。</li><li>サンプルコードだけでなく、型・スコープ・評価順序・メモリ/寿命を必ず確認する。</li><li>MS以外の言語では、CLI、パッケージマネージャ、Linux/Unix前提の資料が多い。</li><li>SQL Serverの知識は強みだが、DB方言差、トランザクション分離、NULL処理は製品ごとの差異を確認する。</li></ul></section>
+<section id="sources" class="card"><h2>6. 出典</h2><ul><li><a target="_blank" rel="noopener" href="https://go.dev/ref/spec">The Go Programming Language Specification</a>（参照ID: turn1search13）</li></ul></section><footer>作成日: 2026-07-05 / 形式: 静的HTML / 参照IDは作成時に検索した公開情報に対応します。</footer></main></body></html>
